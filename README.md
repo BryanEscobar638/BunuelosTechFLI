@@ -54,9 +54,10 @@ const CONFIG = {
     '2026-11-23': 'Solano',    // lunes 23 nov (en lugar del martes 24)
     '2026-11-25': 'Jorge',     // miércoles 25 nov (en lugar del viernes 27)
     '2026-11-30': 'Frank',     // lunes 30 nov (en lugar del martes 1 dic)
+    '2026-12-09': 'Alejandro', // miércoles 9 dic (en lugar del martes 8 dic)
   },
   // Días sin buñuelos (turno movido o cancelado)
-  skipped: ['2026-11-03', '2026-11-24', '2026-11-27', '2026-12-01'],
+  skipped: ['2026-11-03', '2026-11-24', '2026-11-27', '2026-12-01', '2026-12-08'],
 };
 ```
 
