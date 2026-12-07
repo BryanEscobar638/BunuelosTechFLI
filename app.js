@@ -26,9 +26,11 @@ const CONFIG = {
     '2026-11-25': 'Jorge',     // miércoles 25 nov (en lugar del viernes 27)
     '2026-11-30': 'Frank',     // lunes 30 nov (en lugar del martes 1 dic)
     '2026-12-09': 'Alejandro', // miércoles 9 dic (en lugar del martes 8 dic)
+    '2026-12-15': 'Mafe',      // martes 15 dic (en lugar del viernes 11 dic)
+    '2027-01-12': 'Isaac',     // martes 12 ene (su turno del 15 dic, dentro de la pausa)
   },
   // Días sin buñuelos (turno movido o cancelado)
-  skipped: ['2026-11-03', '2026-11-24', '2026-11-27', '2026-12-01', '2026-12-08'],
+  skipped: ['2026-11-03', '2026-11-24', '2026-11-27', '2026-12-01', '2026-12-08', '2026-12-11'],
   // Pausa (vacaciones): sin turnos desde "from" hasta el día anterior a "resumeOn".
   // La rotación continúa con la persona que le habría tocado en "resumeOn"
   // si la pausa no hubiera consumido turnos (aquí, Bryan el 15 de enero).
@@ -89,16 +91,19 @@ const isSpecial = (ms) => OVERRIDES.has(isoOf(ms));
 
 function isEvent(ms) {
   const key = isoOf(ms);
-  if (SKIPPED.has(key) || inPause(ms)) return false;
-  return OVERRIDES.has(key) || slotOf(ms) !== null;
+  if (SKIPPED.has(key)) return false;
+  if (OVERRIDES.has(key)) return true; // los turnos movidos valen incluso dentro de la pausa
+  if (inPause(ms)) return false;
+  return slotOf(ms) !== null;
 }
 
 function personFor(ms) {
   const key = isoOf(ms);
-  if (SKIPPED.has(key) || inPause(ms)) return null;
+  if (SKIPPED.has(key)) return null;
 
   const moved = OVERRIDES.get(key);
   if (moved) return moved;
+  if (inPause(ms)) return null;
 
   const slot = slotOf(ms);
   if (slot === null) return null;

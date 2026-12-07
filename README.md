@@ -55,9 +55,11 @@ const CONFIG = {
     '2026-11-25': 'Jorge',     // miércoles 25 nov (en lugar del viernes 27)
     '2026-11-30': 'Frank',     // lunes 30 nov (en lugar del martes 1 dic)
     '2026-12-09': 'Alejandro', // miércoles 9 dic (en lugar del martes 8 dic)
+    '2026-12-15': 'Mafe',      // martes 15 dic (en lugar del viernes 11 dic)
+    '2027-01-12': 'Isaac',     // martes 12 ene (su turno del 15 dic, dentro de la pausa)
   },
   // Días sin buñuelos (turno movido o cancelado)
-  skipped: ['2026-11-03', '2026-11-24', '2026-11-27', '2026-12-01', '2026-12-08'],
+  skipped: ['2026-11-03', '2026-11-24', '2026-11-27', '2026-12-01', '2026-12-08', '2026-12-11'],
   // Pausa (vacaciones): sin turnos del 16 dic al 14 ene; se retoma el 15 ene
   pause: { from: '2026-12-16', resumeOn: '2027-01-15' },
 };
@@ -87,7 +89,7 @@ puentes o eventos. Van con formato `'AAAA-MM-DD': 'Nombre'`.
 
 ## Pausa (vacaciones)
 
-`pause` apaga todos los turnos entre `from` y el día anterior a `resumeOn`. Esos turnos
+`pause` apaga todos los turnos (salvo los de `overrides`, que sí valen dentro de la pausa) entre `from` y el día anterior a `resumeOn`. Esos turnos
 **no se consumen**: la rotación continúa con la persona a la que le habría tocado en
 `resumeOn` si la pausa no existiera. Con la pausa configurada (16 dic → 15 ene), el último
 turno es Isaac el 15 de diciembre y el 15 de enero retoma Bryan, seguido de Solano.
