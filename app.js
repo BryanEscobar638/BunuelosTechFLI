@@ -29,6 +29,10 @@ const CONFIG = {
   },
   // Días sin buñuelos (turno movido o cancelado)
   skipped: ['2026-11-03', '2026-11-24', '2026-11-27', '2026-12-01', '2026-12-08'],
+  // Pausa (vacaciones): sin turnos desde "from" hasta el día anterior a "resumeOn".
+  // La rotación continúa con la persona que le habría tocado en "resumeOn"
+  // si la pausa no hubiera consumido turnos (aquí, Bryan el 15 de enero).
+  pause: { from: '2026-12-16', resumeOn: '2027-01-15' },
 };
 
 /* =========================================================
@@ -45,12 +49,30 @@ const ANCHOR_SLOT = CONFIG.eventWeekdays.indexOf(new Date(ANCHOR_MS).getUTCDay()
 const dowOf = (ms) => new Date(ms).getUTCDay();
 const mondayOf = (ms) => ms - ((dowOf(ms) + 6) % 7) * DAY;
 
+const parseIso = (s) => {
+  const [y, m, d] = s.split('-').map(Number);
+  return utc(y, m, d);
+};
+
+// Pausa: los martes/viernes dentro de la pausa no son evento ni consumen turno.
+const PAUSE = CONFIG.pause
+  ? { from: parseIso(CONFIG.pause.from), to: parseIso(CONFIG.pause.resumeOn) }
+  : null;
+const inPause = (ms) => PAUSE !== null && ms >= PAUSE.from && ms < PAUSE.to;
+let PAUSED_SLOTS = 0;
+if (PAUSE) {
+  for (let d = PAUSE.from; d < PAUSE.to; d += DAY) {
+    if (CONFIG.eventWeekdays.includes(dowOf(d))) PAUSED_SLOTS++;
+  }
+}
+
 /** Índice (1, 2, 3...) del evento martes/viernes, o null si el día no es evento. */
 function slotOf(ms) {
   const slot = CONFIG.eventWeekdays.indexOf(dowOf(ms));
   if (slot === -1) return null;
   const weeks = Math.round((mondayOf(ms) - mondayOf(ANCHOR_MS)) / (7 * DAY));
-  return ANCHOR_INDEX + weeks * CONFIG.eventWeekdays.length + (slot - ANCHOR_SLOT);
+  const base = ANCHOR_INDEX + weeks * CONFIG.eventWeekdays.length + (slot - ANCHOR_SLOT);
+  return PAUSE && ms >= PAUSE.to ? base - PAUSED_SLOTS : base;
 }
 
 const isoOf = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -67,13 +89,13 @@ const isSpecial = (ms) => OVERRIDES.has(isoOf(ms));
 
 function isEvent(ms) {
   const key = isoOf(ms);
-  if (SKIPPED.has(key)) return false;
+  if (SKIPPED.has(key) || inPause(ms)) return false;
   return OVERRIDES.has(key) || slotOf(ms) !== null;
 }
 
 function personFor(ms) {
   const key = isoOf(ms);
-  if (SKIPPED.has(key)) return null;
+  if (SKIPPED.has(key) || inPause(ms)) return null;
 
   const moved = OVERRIDES.get(key);
   if (moved) return moved;

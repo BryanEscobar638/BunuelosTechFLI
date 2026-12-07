@@ -58,6 +58,8 @@ const CONFIG = {
   },
   // Días sin buñuelos (turno movido o cancelado)
   skipped: ['2026-11-03', '2026-11-24', '2026-11-27', '2026-12-01', '2026-12-08'],
+  // Pausa (vacaciones): sin turnos del 16 dic al 14 ene; se retoma el 15 ene
+  pause: { from: '2026-12-16', resumeOn: '2027-01-15' },
 };
 ```
 
@@ -82,6 +84,14 @@ puentes o eventos. Van con formato `'AAAA-MM-DD': 'Nombre'`.
 > Ejemplo: la semana del 23 de noviembre de 2026 le toca a Solano (martes 24) y
 > Jorge (viernes 27), pero se recorre a lunes 23 y miércoles 25. Como son los
 > mismos turnos, nadie trae dos veces y el ciclo sigue igual el 1 de diciembre (Alejandro).
+
+## Pausa (vacaciones)
+
+`pause` apaga todos los turnos entre `from` y el día anterior a `resumeOn`. Esos turnos
+**no se consumen**: la rotación continúa con la persona a la que le habría tocado en
+`resumeOn` si la pausa no existiera. Con la pausa configurada (16 dic → 15 ene), el último
+turno es Isaac el 15 de diciembre y el 15 de enero retoma Bryan, seguido de Solano.
+Para quitarla, borra la propiedad `pause`.
 
 ## Paleta
 
